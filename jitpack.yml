@@ -3,5 +3,7 @@ jdk:
 before_install:
   - echo "Using Java 17 for JitPack build"
   - java -version
+  - echo "Modifying libs.versions.toml for JitPack compatibility"
+  - sed -i 's/jdk = "21"/jdk = "17"/' gradle/libs.versions.toml
 install:
-  - ./gradlew clean publishToMavenLocal -x test --no-daemon -Dorg.gradle.java.home=$JAVA_HOME
+  - ./gradlew clean publishToMavenLocal -x test --no-daemon
