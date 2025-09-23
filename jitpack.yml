@@ -2,5 +2,6 @@ jdk:
   - openjdk17
 before_install:
   - echo "Using Java 17 for JitPack build"
+  - java -version
 install:
-  - ./gradlew publishToMavenLocal -x test
+  - ./gradlew clean publishToMavenLocal -x test --no-daemon -Dorg.gradle.java.home=$JAVA_HOME
