@@ -1,6 +1,7 @@
 import com.diffplug.gradle.spotless.JavaExtension
 import com.google.devtools.ksp.gradle.KspTaskJvm
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
+import org.gradle.api.publish.PublishingExtension
 import org.jetbrains.dokka.gradle.DokkaTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
@@ -29,8 +30,8 @@ plugins {
 }
 
 allprojects {
-  group = "com.squareup.moshi"
-  version = "2.0.0-SNAPSHOT"
+  group = "io.github.vippsas"
+  version = "2.0.0-vippsas-nested-enum-fix-1"
 
   repositories {
     mavenCentral()
@@ -129,12 +130,14 @@ allprojects {
 
   plugins.withId("com.vanniktech.maven.publish.base") {
     configure<MavenPublishBaseExtension> {
-      publishToMavenCentral(automaticRelease = true)
-      signAllPublications()
+      coordinates(groupId = "com.vipps.moshi", artifactId = project.name, version = project.version.toString())
+      // Publish to GitHub Packages instead of Maven Central
+      // publishToMavenCentral(automaticRelease = true)
+      // signAllPublications()
       pom {
-        description.set("A modern JSON API for Android and Java")
+        description.set("A modern JSON API for Android and Java (Vipps fork with nested enum fix)")
         name.set(project.name)
-        url.set("https://github.com/square/moshi/")
+        url.set("https://github.com/vippsas/moshi/")
         licenses {
           license {
             name.set("The Apache Software License, Version 2.0")
@@ -143,14 +146,30 @@ allprojects {
           }
         }
         scm {
-          url.set("https://github.com/square/moshi/")
-          connection.set("scm:git:git://github.com/square/moshi.git")
-          developerConnection.set("scm:git:ssh://git@github.com/square/moshi.git")
+          url.set("https://github.com/vippsas/moshi/")
+          connection.set("scm:git:git://github.com/vippsas/moshi.git")
+          developerConnection.set("scm:git:ssh://git@github.com/vippsas/moshi.git")
         }
         developers {
           developer {
-            id.set("square")
-            name.set("Square, Inc.")
+            id.set("vipps")
+            name.set("Vipps AS")
+          }
+        }
+      }
+    }
+  }
+
+  // Configure GitHub Packages publishing
+  plugins.withId("maven-publish") {
+    configure<PublishingExtension> {
+      repositories {
+        maven {
+          name = "GitHubPackages"
+          url = uri("https://maven.pkg.github.com/vippsas/moshi")
+          credentials {
+            username = project.findProperty("gpr.user") as String? ?: System.getenv("USERNAME")
+            password = project.findProperty("gpr.key") as String? ?: System.getenv("TOKEN")
           }
         }
       }
